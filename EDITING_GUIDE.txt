@@ -1,0 +1,83 @@
+SWATCH-LE EDITING GUIDE
+======================
+
+FILES
+-----
+
+index.html
+    The page structure: target swatch, guess history, status message, sliders,
+    and Guess button. Keep element IDs unchanged unless you also update
+    script.js.
+
+style.css
+    Page colors, layout, cards, guess feedback, and mobile breakpoints.
+
+script.js
+    The 800 daily RGB swatches and all game behavior: target selection,
+    slider values, guess submission, feedback, and saved progress.
+
+
+EDITING THE PAGE AND COLORS
+---------------------------
+
+The swatches array in script.js contains 800 RGB triplets. Each value must be
+an integer from 0 to 255. Keep commas between entries. The releaseDate sets
+the first daily swatch; the index advances once per UTC day and cycles through
+the array.
+
+To change the default page background or text, edit the :root rule in
+style.css. The .today-swatch rule provides the target's fallback color; when
+the game runs, script.js sets it to the selected daily swatch.
+
+To change the RGB slider starting values, edit value="0" on each range input
+in index.html. The matching output IDs are red-value, green-value, and
+blue-value. script.js updates these readouts while the sliders move.
+
+The .guess-card, .guess-card-won, .direction, and .status-message rules
+control the look of submitted guesses and game messages. The media queries at
+the bottom of style.css adapt the layout for narrower screens.
+
+
+HOW GUESS SUBMISSION WORKS
+--------------------------
+
+The Guess button's click handler in script.js reads the red, green, and blue
+slider values, then compares each channel with today's target:
+
+    Lower than target  -> up arrow
+    Higher than target -> down arrow
+    Equal to target    -> check mark
+
+It creates a guess card with DOM methods, shows the guessed color and channel
+feedback, then appends the card to the #past-guesses element. A guess wins
+only when all three channel values exactly match. The winning card turns
+green, the status message confirms the win, and the sliders and Guess button
+are disabled.
+
+To change the card's content or add extra details, edit createGuessCard in
+script.js. To change its appearance, edit the corresponding CSS rules in
+style.css. The static example cards have been removed; the guess history is
+built from actual submissions.
+
+
+SAVED PROGRESS
+--------------
+
+Guesses are stored in the browser's localStorage under a key for the current
+UTC date. Refreshing the page restores that day's history. If a restored
+guess already matches the target, the game restores its won state and keeps
+the controls disabled. Older Swatch-le date keys are removed when the page
+loads for a new day.
+
+If browser storage is unavailable, the page displays a warning and still
+allows play for the current visit, but guesses cannot persist after leaving.
+
+
+CHECKING CHANGES
+----------------
+
+Open index.html in a browser. Move each slider and check its number, submit a
+wrong guess and inspect the arrows, then submit the target RGB values to check
+the win state. Reload to check that guesses and a win are restored. Check the
+browser developer console for errors, and narrow the window to confirm the
+layout remains centered without horizontal scrolling.

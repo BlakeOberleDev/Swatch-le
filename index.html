@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Swatch-le</title>
+        <link rel="stylesheet" href="style.css">
+        <script defer src="script.js"></script>
+    </head>
+
+    <body>
+        <main class="game-shell">
+            <header class="page-header">
+                <h1>Swatch-le</h1>
+            </header>
+
+            <section class="today" aria-labelledby="today-title">
+                <h2 id="today-title">Today's Swatch</h2>
+                <div id="color" class="swatch today-swatch" role="img" aria-label="Today's target swatch"></div>
+            </section>
+
+            <section class="past-guesses" aria-labelledby="past-guesses-title">
+                <h2 id="past-guesses-title">Past Guesses</h2>
+                <div id="past-guesses" class="guess-list" aria-live="polite" aria-relevant="additions"></div>
+            </section>
+
+            <p id="game-status" class="status-message" role="status" aria-live="polite">
+                Choose an RGB color using the sliders, then press Guess.
+            </p>
+
+            <section class="controls" aria-label="Choose an RGB color">
+                <div class="slider-card">
+                    <label class="slider-label" for="red">Red: <output id="red-value" for="red">0</output></label>
+                    <input id="red" type="range" min="0" max="255" value="0">
+                </div>
+                <div class="slider-card">
+                    <label class="slider-label" for="green">Green: <output id="green-value" for="green">0</output></label>
+                    <input id="green" type="range" min="0" max="255" value="0">
+                </div>
+                <div class="slider-card">
+                    <label class="slider-label" for="blue">Blue: <output id="blue-value" for="blue">0</output></label>
+                    <input id="blue" type="range" min="0" max="255" value="0">
+                </div>
+                <button id="guess-button" type="button">Guess</button>
+            </section>
+        </main>
+    </body>
+</html>
