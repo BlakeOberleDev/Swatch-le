@@ -29,9 +29,15 @@ To change the default page background or text, edit the :root rule in
 style.css. The .today-swatch rule provides the target's fallback color; when
 the game runs, script.js sets it to the selected daily swatch.
 
-To change the RGB slider starting values, edit value="0" on each range input
-in index.html. The matching output IDs are red-value, green-value, and
-blue-value. script.js updates these readouts while the sliders move.
+Each RGB channel uses a 0-to-255 scroll wheel on all screen sizes. Swipe or
+scroll to change a value, or tap the number below a wheel to type an exact
+value. The same controls are arranged responsively for smaller screens.
+
+The wheel markup and initial hidden channel values (value="0") are in
+index.html. The wheel options, scrolling, keyboard controls, and typed-value
+validation are created in initializeWheelControls in script.js. The
+.wheel-* rules and the max-width: 520px media query in style.css control the
+wheel appearance and responsive spacing.
 
 The .guess-card, .guess-card-won, .direction, and .status-message rules
 control the look of submitted guesses and game messages. The media queries at
@@ -42,7 +48,7 @@ HOW GUESS SUBMISSION WORKS
 --------------------------
 
 The Guess button's click handler in script.js reads the red, green, and blue
-slider values, then compares each channel with today's target:
+values selected by the wheels, then compares each channel with today's target:
 
     Lower than target  -> up arrow
     Higher than target -> down arrow
@@ -51,7 +57,7 @@ slider values, then compares each channel with today's target:
 It creates a guess card with DOM methods, shows the guessed color and channel
 feedback, then appends the card to the #past-guesses element. A guess wins
 only when all three channel values exactly match. The winning card turns
-green, the status message confirms the win, and the sliders and Guess button
+green, the status message confirms the win, and the wheels and Guess button
 are disabled.
 
 To change the card's content or add extra details, edit createGuessCard in
@@ -76,8 +82,8 @@ allows play for the current visit, but guesses cannot persist after leaving.
 CHECKING CHANGES
 ----------------
 
-Open index.html in a browser. Move each slider and check its number, submit a
-wrong guess and inspect the arrows, then submit the target RGB values to check
-the win state. Reload to check that guesses and a win are restored. Check the
-browser developer console for errors, and narrow the window to confirm the
-layout remains centered without horizontal scrolling.
+Open index.html in a browser. Scroll each wheel, try typing an exact value,
+submit a wrong guess and inspect the arrows, then submit the target RGB values
+to check the win state. Reload to check that guesses and a win are restored.
+Check the browser developer console for errors, and resize the window to
+confirm the layout remains centered without horizontal scrolling.

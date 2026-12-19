@@ -25,22 +25,38 @@
             </section>
 
             <p id="game-status" class="status-message" role="status" aria-live="polite">
-                Choose an RGB color using the sliders, then press Guess.
+                Choose an RGB color using the controls, then press Guess.
             </p>
 
             <section class="controls" aria-label="Choose an RGB color">
-                <div class="slider-card">
-                    <label class="slider-label" for="red">Red: <output id="red-value" for="red">0</output></label>
-                    <input id="red" type="range" min="0" max="255" value="0">
+                <div class="color-picker">
+                    <span class="picker-label">Red</span>
+                    <input id="red" type="hidden" value="0">
+                    <div class="wheel-control">
+                        <div id="red-wheel" class="wheel-viewport" role="spinbutton" tabindex="0" aria-label="Red value" aria-valuemin="0" aria-valuemax="255" aria-valuenow="0"></div>
+                        <button id="red-edit" class="wheel-edit" type="button" aria-label="Type an exact red value">0</button>
+                        <input id="red-number" class="wheel-number" type="number" min="0" max="255" step="1" value="0" aria-label="Red value" hidden>
+                    </div>
                 </div>
-                <div class="slider-card">
-                    <label class="slider-label" for="green">Green: <output id="green-value" for="green">0</output></label>
-                    <input id="green" type="range" min="0" max="255" value="0">
+                <div class="color-picker">
+                    <span class="picker-label">Green</span>
+                    <input id="green" type="hidden" value="0">
+                    <div class="wheel-control">
+                        <div id="green-wheel" class="wheel-viewport" role="spinbutton" tabindex="0" aria-label="Green value" aria-valuemin="0" aria-valuemax="255" aria-valuenow="0"></div>
+                        <button id="green-edit" class="wheel-edit" type="button" aria-label="Type an exact green value">0</button>
+                        <input id="green-number" class="wheel-number" type="number" min="0" max="255" step="1" value="0" aria-label="Green value" hidden>
+                    </div>
                 </div>
-                <div class="slider-card">
-                    <label class="slider-label" for="blue">Blue: <output id="blue-value" for="blue">0</output></label>
-                    <input id="blue" type="range" min="0" max="255" value="0">
+                <div class="color-picker">
+                    <span class="picker-label">Blue</span>
+                    <input id="blue" type="hidden" value="0">
+                    <div class="wheel-control">
+                        <div id="blue-wheel" class="wheel-viewport" role="spinbutton" tabindex="0" aria-label="Blue value" aria-valuemin="0" aria-valuemax="255" aria-valuenow="0"></div>
+                        <button id="blue-edit" class="wheel-edit" type="button" aria-label="Type an exact blue value">0</button>
+                        <input id="blue-number" class="wheel-number" type="number" min="0" max="255" step="1" value="0" aria-label="Blue value" hidden>
+                    </div>
                 </div>
+                <p class="wheel-help">Swipe to adjust or tap a value to type it.</p>
                 <button id="guess-button" type="button">Guess</button>
             </section>
         </main>

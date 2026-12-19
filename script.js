@@ -828,6 +828,16 @@ const rgbInputs = [
     document.getElementById("green"),
     document.getElementById("blue")
 ];
+const wheelControls = rgbInputs.map((input) => ({
+    input,
+    wheel: document.getElementById(`${input.id}-wheel`),
+    editButton: document.getElementById(`${input.id}-edit`),
+    numberInput: document.getElementById(`${input.id}-number`),
+    options: [],
+    selectedValue: -1,
+    rowHeight: 40,
+    scrollFrame: 0
+}));
 let storageAvailable = true;
 let guesses = loadSavedGuesses();
 let gameWon = guesses.some((guess) => isCorrectGuess(guess));
@@ -847,6 +857,142 @@ function isCorrectGuess(guess) {
 function setStatus(message, state = "info") {
     gameStatus.textContent = message;
     gameStatus.dataset.state = state;
+}
+
+function setControlValue(input, value) {
+    input.value = String(value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+function updateWheelControl(control) {
+    const value = Number(control.input.value);
+    control.wheel.setAttribute("aria-valuenow", String(value));
+    control.wheel.setAttribute("aria-valuetext", String(value));
+    control.editButton.textContent = String(value);
+
+    if (document.activeElement !== control.numberInput) {
+        control.numberInput.value = String(value);
+    }
+
+    if (control.selectedValue !== value) {
+        if (control.selectedValue >= 0) {
+            control.options[control.selectedValue].classList.remove("is-selected");
+        }
+        control.options[value].classList.add("is-selected");
+        control.selectedValue = value;
+    }
+}
+
+function scrollWheelTo(control, value, behavior = "auto") {
+    control.wheel.scrollTo({
+        top: value * control.rowHeight,
+        behavior
+    });
+}
+
+function initializeWheelControls() {
+    wheelControls.forEach((control) => {
+        const options = document.createElement("div");
+        options.className = "wheel-options";
+        options.setAttribute("aria-hidden", "true");
+
+        for (let value = 0; value <= 255; value++) {
+            const option = document.createElement("span");
+            option.className = "wheel-option";
+            option.textContent = String(value);
+            options.append(option);
+        }
+
+        control.wheel.append(options);
+        control.options = options.children;
+        const configuredRowHeight = Number.parseFloat(
+            getComputedStyle(control.wheel).getPropertyValue("--wheel-row-height")
+        );
+        if (Number.isFinite(configuredRowHeight)) {
+            control.rowHeight = configuredRowHeight;
+        }
+
+        control.wheel.addEventListener("scroll", () => {
+            if (control.scrollFrame !== 0) {
+                return;
+            }
+
+            control.scrollFrame = requestAnimationFrame(() => {
+                control.scrollFrame = 0;
+                const nextValue = Math.max(
+                    0,
+                    Math.min(255, Math.round(control.wheel.scrollTop / control.rowHeight))
+                );
+                if (nextValue !== Number(control.input.value)) {
+                    setControlValue(control.input, nextValue);
+                }
+            });
+        });
+
+        control.wheel.addEventListener("keydown", (event) => {
+            const currentValue = Number(control.input.value);
+            let nextValue = currentValue;
+
+            if (event.key === "ArrowDown") {
+                nextValue += 1;
+            } else if (event.key === "ArrowUp") {
+                nextValue -= 1;
+            } else if (event.key === "PageDown") {
+                nextValue += 10;
+            } else if (event.key === "PageUp") {
+                nextValue -= 10;
+            } else if (event.key === "Home") {
+                nextValue = 0;
+            } else if (event.key === "End") {
+                nextValue = 255;
+            } else {
+                return;
+            }
+
+            event.preventDefault();
+            nextValue = Math.max(0, Math.min(255, nextValue));
+            setControlValue(control.input, nextValue);
+            scrollWheelTo(control, nextValue, "smooth");
+        });
+
+        control.editButton.addEventListener("click", () => {
+            control.editButton.hidden = true;
+            control.numberInput.hidden = false;
+            control.numberInput.value = "";
+            control.numberInput.focus();
+        });
+
+        const finishNumberEdit = () => {
+            if (control.numberInput.hidden) {
+                return;
+            }
+
+            const typedValue = control.numberInput.valueAsNumber;
+            if (Number.isInteger(typedValue) && typedValue >= 0 && typedValue <= 255) {
+                setControlValue(control.input, typedValue);
+                scrollWheelTo(control, typedValue);
+            } else {
+                control.numberInput.value = control.input.value;
+                setStatus("Enter a whole number between 0 and 255.", "warning");
+            }
+
+            control.numberInput.hidden = true;
+            control.editButton.hidden = false;
+        };
+
+        control.numberInput.addEventListener("blur", finishNumberEdit);
+        control.numberInput.addEventListener("keydown", (event) => {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                control.numberInput.blur();
+            } else if (event.key === "Escape") {
+                control.numberInput.value = control.input.value;
+                control.numberInput.blur();
+            }
+        });
+
+        updateWheelControl(control);
+    });
 }
 
 function loadSavedGuesses() {
@@ -954,10 +1100,15 @@ function renderGame() {
     document.getElementById("color").style.backgroundColor = `rgb(${targetRgb.join(", ")})`;
     guessList.replaceChildren(...guesses.map(createGuessCard));
 
-    rgbInputs.forEach((input) => {
-        const output = document.getElementById(`${input.id}-value`);
-        output.textContent = input.value;
+    rgbInputs.forEach((input, index) => {
         input.disabled = gameWon;
+
+        const control = wheelControls[index];
+        control.wheel.setAttribute("aria-disabled", String(gameWon));
+        control.wheel.tabIndex = gameWon ? -1 : 0;
+        control.editButton.disabled = gameWon;
+        control.numberInput.disabled = gameWon;
+        updateWheelControl(control);
     });
     guessButton.disabled = gameWon;
 
@@ -968,9 +1119,9 @@ function renderGame() {
     }
 }
 
-rgbInputs.forEach((input) => {
+rgbInputs.forEach((input, index) => {
     input.addEventListener("input", () => {
-        document.getElementById(`${input.id}-value`).textContent = input.value;
+        updateWheelControl(wheelControls[index]);
     });
 });
 
@@ -997,4 +1148,5 @@ guessButton.addEventListener("click", () => {
     }
 });
 
+initializeWheelControls();
 renderGame();
